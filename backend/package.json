@@ -1,0 +1,15 @@
+{
+  "name": "nervai_backend",
+  "version": "1.0.0",
+  "description": "Control your AI agents.",
+  "license": "ISC",
+  "author": "Jatin Agrahari",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "express": "^5.2.1"
+  }
+}

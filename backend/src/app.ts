@@ -14,7 +14,7 @@ app.use(
 app.use(express.json());
 
 // routes import
-import healthRouter from "./routes/health.route.js";
+import healthRouter from "./routes/healthCheck.route.js";
 
 // routes declaration
 app.use("/api/v1/health", healthRouter);

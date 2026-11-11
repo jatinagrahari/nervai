@@ -1,0 +1,17 @@
+enum Role {
+  USER
+  ASSISTANT
+}
+
+model Message {
+  id             String @id @default(uuid())
+  conversationId String
+  role           Role
+  content        String
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@index([conversationId, createdAt])
+}

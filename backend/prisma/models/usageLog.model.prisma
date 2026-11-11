@@ -1,0 +1,14 @@
+model UsageLog {
+  id           String  @id @default(uuid())
+  userId       String
+  model        String
+  inputTokens  Int
+  outputTokens Int
+  cost         Decimal
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+}

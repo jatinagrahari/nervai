@@ -1,6 +1,6 @@
 import type { Request, Response, NextFunction, RequestHandler } from "express";
 
-const AsyncHandler = (responseHandler: RequestHandler): RequestHandler => {
+const asyncHandler = (responseHandler: RequestHandler): RequestHandler => {
   return (req: Request, res: Response, next: NextFunction) => {
     Promise.resolve(responseHandler(req, res, next)).catch((error) =>
       next(error),
@@ -8,4 +8,4 @@ const AsyncHandler = (responseHandler: RequestHandler): RequestHandler => {
   };
 };
 
-export { AsyncHandler };
+export { asyncHandler };

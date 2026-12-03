@@ -1,5 +1,5 @@
 import { ApiError } from "../utils/ApiError.js";
-import jwt from "jsonwebtoken";
+import jwt, { type SignOptions } from "jsonwebtoken";
 import prisma from "../db/prisma.js";
 import crypto from "crypto";
 
@@ -7,20 +7,26 @@ export const generateToken = async (userId: string) => {
   try {
     const accessTokenSecret = process.env.ACCESS_TOKEN_SECRET;
     const refreshTokenSecret = process.env.REFRESH_TOKEN_SECRET;
+    const acceessTokenExpiry = process.env.ACCESS_TOKEN_EXPIRY;
+    const refreshTokenExpiry = process.env.REFRESH_TOKEN_EXPIRY;
 
-    let accessToken: string = "";
-    let refreshToken: string = "";
-
-    if (!(refreshTokenSecret && accessTokenSecret)) {
+    if (
+      !(
+        refreshTokenSecret &&
+        accessTokenSecret &&
+        acceessTokenExpiry &&
+        refreshTokenExpiry
+      )
+    ) {
       throw new ApiError(500, `Internal Server Error`);
     }
 
-    accessToken = jwt.sign({ userId }, accessTokenSecret, {
-      expiresIn: "1d",
+    const accessToken = jwt.sign({ userId }, accessTokenSecret, {
+      expiresIn: acceessTokenExpiry as NonNullable<SignOptions["expiresIn"]>,
     });
 
-    refreshToken = jwt.sign({ userId }, refreshTokenSecret, {
-      expiresIn: "15d",
+    const refreshToken = jwt.sign({ userId }, refreshTokenSecret, {
+      expiresIn: refreshTokenExpiry as NonNullable<SignOptions["expiresIn"]>,
     });
 
     const tokenHash = crypto
@@ -30,7 +36,7 @@ export const generateToken = async (userId: string) => {
 
     const expiry = new Date(Date.now() + 15 * 24 * 60 * 60 * 1000);
 
-    const tokenData = await prisma.refreshToken.create({
+    await prisma.refreshToken.create({
       data: {
         userId,
         tokenHash,

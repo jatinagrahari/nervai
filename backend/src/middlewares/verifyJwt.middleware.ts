@@ -1,5 +1,5 @@
 import type { Request, Response, NextFunction } from "express";
-import { ApiError } from "../utils/ApiError.js";
+import { ApiError } from "../utils/index.js";
 import jwt from "jsonwebtoken";
 import prisma from "../db/prisma.js";
 

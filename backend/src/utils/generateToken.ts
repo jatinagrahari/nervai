@@ -1,32 +1,24 @@
-import { ApiError } from "../utils/ApiError.js";
-import jwt, { type SignOptions } from "jsonwebtoken";
+import { ApiError } from "./ApiError.js";
+import jwt from "jsonwebtoken";
 import prisma from "../db/prisma.js";
 import crypto from "crypto";
+import { getEnv } from "./env.js";
 
 export const generateToken = async (userId: string) => {
   try {
-    const accessTokenSecret = process.env.ACCESS_TOKEN_SECRET;
-    const refreshTokenSecret = process.env.REFRESH_TOKEN_SECRET;
-    const acceessTokenExpiry = process.env.ACCESS_TOKEN_EXPIRY;
-    const refreshTokenExpiry = process.env.REFRESH_TOKEN_EXPIRY;
-
-    if (
-      !(
-        refreshTokenSecret &&
-        accessTokenSecret &&
-        acceessTokenExpiry &&
-        refreshTokenExpiry
-      )
-    ) {
-      throw new ApiError(500, `Internal Server Error`);
-    }
+    const {
+      accessTokenSecret,
+      accessTokenExpiry,
+      refreshTokenSecret,
+      refreshTokenExpiry,
+    } = getEnv();
 
     const accessToken = jwt.sign({ userId }, accessTokenSecret, {
-      expiresIn: acceessTokenExpiry as NonNullable<SignOptions["expiresIn"]>,
+      expiresIn: accessTokenExpiry,
     });
 
     const refreshToken = jwt.sign({ userId }, refreshTokenSecret, {
-      expiresIn: refreshTokenExpiry as NonNullable<SignOptions["expiresIn"]>,
+      expiresIn: refreshTokenExpiry,
     });
 
     const tokenHash = crypto
@@ -46,6 +38,8 @@ export const generateToken = async (userId: string) => {
 
     return { accessToken, refreshToken };
   } catch (error) {
+    console.log(error);
+
     throw new ApiError(500, `Failed to generate token`);
   }
 };

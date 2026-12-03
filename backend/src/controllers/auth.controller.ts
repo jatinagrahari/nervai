@@ -112,7 +112,7 @@ const logout = asyncHandler(async (req: Request, res: Response) => {
 
   return res
     .status(200)
-    .clearCookie("acceessToken", cookieOptions)
+    .clearCookie("accessToken", cookieOptions)
     .clearCookie("refreshToken", cookieOptions)
     .json(new ApiResponse(200, `Logout Success`));
 });
@@ -176,4 +176,16 @@ const refreshAccessToken = asyncHandler(async (req: Request, res: Response) => {
     .json(new ApiResponse(200, `Tokens refresh success`));
 });
 
-export { register, login, logout, refreshAccessToken };
+const getCurrentUser = asyncHandler(async (req: Request, res: Response) => {
+  const fetchedUser = req.user;
+
+  if (!fetchedUser) {
+    throw new ApiError(401, `user not found`);
+  }
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, fetchedUser, `user fetch success`));
+});
+
+export { register, login, logout, refreshAccessToken, getCurrentUser };

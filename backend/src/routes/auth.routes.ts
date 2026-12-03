@@ -1,5 +1,6 @@
 import { Router } from "express";
 import {
+  getCurrentUser,
   login,
   logout,
   refreshAccessToken,
@@ -13,5 +14,6 @@ authRouter.route("/register").post(register);
 authRouter.route("/login").post(login);
 authRouter.route("/logout").post(logout);
 authRouter.route("/refresh-token").post(refreshAccessToken);
+authRouter.route("/me").get(verifyJwt, getCurrentUser);
 
 export default authRouter;

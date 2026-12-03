@@ -20,6 +20,7 @@ const cookieOptions = {
 
 const register = asyncHandler(async (req: Request, res: Response) => {
   const result = registerUserSchema.safeParse(req.body);
+
   if (!result.success) {
     throw new ApiError(400, result.error.issues[0]?.message || "Invalid Input");
   }

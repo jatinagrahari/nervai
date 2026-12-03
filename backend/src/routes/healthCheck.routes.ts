@@ -1,8 +1,8 @@
 import Router from "express";
 import { getHealthStatus } from "../controllers/healthCheck.controller.js";
 
-const router = Router();
+const healthRouter = Router();
 
-router.route("/").get(getHealthStatus);
+healthRouter.route("/").get(getHealthStatus);
 
-export default router;
+export default healthRouter;

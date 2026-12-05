@@ -18,9 +18,11 @@ app.use(cookieParser());
 // routes import
 import healthRouter from "./routes/healthCheck.routes.js";
 import authRouter from "./routes/auth.routes.js";
+import conversationRouter from "./routes/conversation.routes.js";
 
 // routes declaration
 app.use("/api/v1/health", healthRouter);
 app.use("/api/v1/auth", authRouter);
+app.use("/api/v1/conversations", conversationRouter);
 
 export default app;

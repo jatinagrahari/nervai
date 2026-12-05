@@ -6,13 +6,15 @@ export const getEnv = () => {
   const refreshTokenSecret = process.env.REFRESH_TOKEN_SECRET;
   const accessTokenExpiry = process.env.ACCESS_TOKEN_EXPIRY;
   const refreshTokenExpiry = process.env.REFRESH_TOKEN_EXPIRY;
+  const groqKey = process.env.GROQ_API_KEY;
 
   if (
     !(
       refreshTokenSecret &&
       accessTokenSecret &&
       accessTokenExpiry &&
-      refreshTokenExpiry
+      refreshTokenExpiry &&
+      groqKey
     )
   ) {
     throw new ApiError(500, `Missing token env variables`);
@@ -27,5 +29,6 @@ export const getEnv = () => {
     refreshTokenExpiry: refreshTokenExpiry as NonNullable<
       SignOptions["expiresIn"]
     >,
+    groqKey,
   };
 };

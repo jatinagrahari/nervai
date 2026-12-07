@@ -3,6 +3,7 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 import { ApiError } from "../utils/ApiError.js";
 import {
   sendMessageSchema,
+  getMessagesQuerySchema,
   type SendMessageInput,
 } from "../validators/message.validator.js";
 import {
@@ -17,6 +18,7 @@ import { getLlmReply } from "../services/llm.service.js";
 import { buildSystemPrompt } from "../utils/buildSystemPrompt.js";
 import type { ChatCompletionMessageParam } from "groq-sdk/resources/chat.mjs";
 import { Role } from "../generated/prisma/enums.js";
+import { MESSAGES_PAGE_SIZE } from "../constants/message.constants.js";
 
 const sendMessage = asyncHandler(async (req: Request, res: Response) => {
   if (!req.user) {
@@ -133,7 +135,67 @@ const sendMessage = asyncHandler(async (req: Request, res: Response) => {
   );
 });
 
-const getMessages = asyncHandler(async (req: Request, res: Response) => {});
+const getMessages = asyncHandler(async (req: Request, res: Response) => {
+  if (!req.user) {
+    throw new ApiError(401, `Unauthorized`);
+  }
+
+  const paramsConversationId = conversationIdSchema.safeParse(
+    req.params.conversationId,
+  );
+
+  if (!paramsConversationId.success) {
+    throw new ApiError(400, `Invalid conversation Id`);
+  }
+
+  const conversationId = paramsConversationId.data;
+
+  const queryResult = getMessagesQuerySchema.safeParse(req.query);
+
+  if (!queryResult.success) {
+    throw new ApiError(
+      400,
+      queryResult.error.issues[0]?.message || `Invalid Request`,
+    );
+  }
+
+  const { cursor } = queryResult.data;
+
+  const conversation = await prisma.conversation.findFirst({
+    where: { id: conversationId, userId: req.user.id },
+  });
+
+  if (!conversation) {
+    throw new ApiError(404, `Conversation does not exist`);
+  }
+
+  const messages = await prisma.message.findMany({
+    where: { conversationId },
+    orderBy: { createdAt: "desc" },
+    take: MESSAGES_PAGE_SIZE + 1,
+    ...(cursor && { cursor: { id: cursor }, skip: 1 }),
+  });
+
+  const hasMore = messages.length > MESSAGES_PAGE_SIZE;
+
+  if (hasMore) {
+    messages.pop();
+  }
+
+  const nextCursor = hasMore
+    ? (messages[messages.length - 1]?.id ?? null)
+    : null;
+
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(
+        200,
+        { messages: messages.reverse(), nextCursor },
+        `messages fetched successfully`,
+      ),
+    );
+});
 
 const updateConversationOptions = asyncHandler(
   async (req: Request, res: Response) => {

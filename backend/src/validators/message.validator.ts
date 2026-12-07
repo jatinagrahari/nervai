@@ -8,4 +8,8 @@ export const sendMessageSchema = z.object({
     .max(4000, "Message is too long"),
 });
 
+export const getMessagesQuerySchema = z.object({
+  cursor: z.uuid("Invalid Cursor").optional(),
+});
+
 export type SendMessageInput = z.infer<typeof sendMessageSchema>;

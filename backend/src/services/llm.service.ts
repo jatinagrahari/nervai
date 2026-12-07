@@ -16,6 +16,7 @@ export const getLlmReply = async (
       reply: response.choices[0]?.message?.content || "",
       inputTokens: response.usage?.prompt_tokens ?? 0,
       outputTokens: response.usage?.completion_tokens ?? 0,
+      model: response.model,
     };
   } catch (error) {
     console.error(error);

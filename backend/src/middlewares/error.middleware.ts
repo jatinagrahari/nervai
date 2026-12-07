@@ -13,11 +13,20 @@ const ApiErrorHandler: ErrorRequestHandler = (
   next: NextFunction,
 ) => {
   if (err instanceof ApiError) {
-    return res.status(400).json({
+    return res.status(err.statusCode).json({
+      statusCode: err.statusCode,
       success: false,
       message: err.message,
     });
   }
+  console.error(err);
+  return res
+    .status(500)
+    .json({
+      statusCode: 500,
+      success: false,
+      message: "Internal server error",
+    });
 };
 
 export default ApiErrorHandler;

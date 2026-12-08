@@ -133,8 +133,14 @@ const sendMessage = asyncHandler(async (req: Request, res: Response) => {
     new ApiResponse(
       201,
       {
-        userMessage,
-        assistantMessage,
+        userMessage: {
+          ...userMessage,
+          content: content,
+        },
+        assistantMessage: {
+          ...assistantMessage,
+          content: llmResponse.reply,
+        },
         usage: {
           inputTokens: usageLog.inputTokens,
           outputTokens: usageLog.outputTokens,

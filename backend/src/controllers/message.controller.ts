@@ -19,6 +19,7 @@ import { buildSystemPrompt } from "../utils/buildSystemPrompt.js";
 import type { ChatCompletionMessageParam } from "groq-sdk/resources/chat.mjs";
 import { Role } from "../generated/prisma/enums.js";
 import { MESSAGES_PAGE_SIZE } from "../constants/message.constants.js";
+import { encryptText, decryptText } from "../utils/encryption.js";
 
 const sendMessage = asyncHandler(async (req: Request, res: Response) => {
   if (!req.user) {
@@ -58,12 +59,19 @@ const sendMessage = asyncHandler(async (req: Request, res: Response) => {
     throw new ApiError(404, `Conversation does not exist`);
   }
 
+  const decryptedConversationMessages = conversation.messages.map(
+    (message) => ({
+      ...message,
+      content: decryptText(message.content),
+    }),
+  );
+
   const systemPrompt = buildSystemPrompt(
     conversation.optionIds,
     conversation.customInstruction,
   );
 
-  const history = conversation.messages.reverse().map(
+  const history = decryptedConversationMessages.reverse().map(
     (message): ChatCompletionMessageParam => ({
       role: message.role === Role.USER ? "user" : "assistant",
       content: message.content,
@@ -90,12 +98,15 @@ const sendMessage = asyncHandler(async (req: Request, res: Response) => {
 
   const now = new Date();
 
+  const encryptedLlmMessage = encryptText(llmResponse.reply);
+  const encryptedUserMessage = encryptText(content);
+
   const [userMessage, assistantMessage, usageLog] = await prisma.$transaction([
     prisma.message.create({
       data: {
         conversationId: conversation.id,
         role: "USER",
-        content: content,
+        content: encryptedUserMessage,
         createdAt: now,
       },
     }),
@@ -103,7 +114,7 @@ const sendMessage = asyncHandler(async (req: Request, res: Response) => {
       data: {
         conversationId: conversation.id,
         role: "ASSISTANT",
-        content: llmResponse.reply,
+        content: encryptedLlmMessage,
         createdAt: new Date(now.getTime() + 1),
       },
     }),
@@ -176,6 +187,11 @@ const getMessages = asyncHandler(async (req: Request, res: Response) => {
     ...(cursor && { cursor: { id: cursor }, skip: 1 }),
   });
 
+  const decryptedMessages = messages.map((message) => ({
+    ...message,
+    content: decryptText(message.content),
+  }));
+
   const hasMore = messages.length > MESSAGES_PAGE_SIZE;
 
   if (hasMore) {
@@ -191,7 +207,7 @@ const getMessages = asyncHandler(async (req: Request, res: Response) => {
     .json(
       new ApiResponse(
         200,
-        { messages: messages.reverse(), nextCursor },
+        { messages: decryptedMessages.reverse(), nextCursor },
         `messages fetched successfully`,
       ),
     );

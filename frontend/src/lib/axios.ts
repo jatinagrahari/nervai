@@ -31,15 +31,17 @@ api.interceptors.response.use(
   (response) => response,
   async (error: AxiosError) => {
     const originalRequest = error.config as InternalAxiosRequestConfig & {
-      _retry: boolean;
+      _retry?: boolean;
     };
 
     const refreshPath = originalRequest?.url === "/auth/refresh-token";
 
     if (
-      (error.response?.status === 401, !refreshPath, !originalRequest._retry)
+      error.response?.status === 401 &&
+      !refreshPath &&
+      !originalRequest._retry
     ) {
-      if (!isRefreshing) {
+      if (isRefreshing) {
         return new Promise<void>((resolve, reject) => {
           failedQueue.push({ resolve, reject });
         }).then(() => api(originalRequest));
@@ -55,7 +57,7 @@ api.interceptors.response.use(
       } catch (err) {
         processQueue(err);
         const path = window.location.pathname;
-        if (path !== "/login" && "/register") {
+        if (path !== "/login" && path !== "/register") {
           window.location.href = "/login";
         }
         return Promise.reject(err);
@@ -63,7 +65,6 @@ api.interceptors.response.use(
         isRefreshing = false;
       }
     }
-
     return Promise.reject(error);
   },
 );

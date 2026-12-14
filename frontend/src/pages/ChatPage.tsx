@@ -39,7 +39,7 @@ export default function ChatPage() {
           />
 
           <div className="shrink-0 px-4 pb-4 pt-2">
-            <div className="mx-auto max-w-[760px] space-y-2.5">
+            <div className="mx-auto max-w-190 space-y-2.5">
               <ContextBar percent={activeChat.contextUsage} />
               <MessageInput
                 value=""

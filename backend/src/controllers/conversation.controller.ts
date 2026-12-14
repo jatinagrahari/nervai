@@ -3,6 +3,7 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 import { ApiError } from "../utils/ApiError.js";
 import prisma from "../db/prisma.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
+import { decryptText } from "../utils/encryption.js";
 
 const createConversation = asyncHandler(async (req: Request, res: Response) => {
   if (!req.user) throw new ApiError(401, `Unauthorized`);
@@ -53,7 +54,7 @@ const getConversation = asyncHandler(async (req: Request, res: Response) => {
   const conversationId = req.params?.conversationId;
 
   if (typeof conversationId !== "string")
-    throw new ApiError(401, `Invalid conversation id`);
+    throw new ApiError(400, `Invalid conversation id`);
 
   const conversation = await prisma.conversation.findFirst({
     where: { id: conversationId, userId: req.user.id },
@@ -68,9 +69,20 @@ const getConversation = asyncHandler(async (req: Request, res: Response) => {
     throw new ApiError(404, `Conversation not found`);
   }
 
+  const decryptedMessages = conversation.messages.map((message) => ({
+    ...message,
+    content: decryptText(message.content),
+  }));
+
   return res
     .status(200)
-    .json(new ApiResponse(200, conversation, `conversation fetch success`));
+    .json(
+      new ApiResponse(
+        200,
+        { ...conversation, messages: decryptedMessages },
+        `conversation fetch success`,
+      ),
+    );
 });
 
 const deleteConversation = asyncHandler(async (req: Request, res: Response) => {

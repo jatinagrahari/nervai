@@ -100,6 +100,10 @@ const sendMessage = asyncHandler(async (req: Request, res: Response) => {
 
   const encryptedLlmMessage = encryptText(llmResponse.reply);
   const encryptedUserMessage = encryptText(content);
+  const newTitle =
+    conversation.title === "New Chat"
+      ? content.trim().slice(0, 40)
+      : conversation.title;
 
   const [userMessage, assistantMessage, usageLog] = await prisma.$transaction([
     prisma.message.create({
@@ -126,6 +130,10 @@ const sendMessage = asyncHandler(async (req: Request, res: Response) => {
         outputTokens: llmResponse.outputTokens,
         cost: 0,
       },
+    }),
+    prisma.conversation.update({
+      where: { id: conversation.id },
+      data: { title: newTitle },
     }),
   ]);
 

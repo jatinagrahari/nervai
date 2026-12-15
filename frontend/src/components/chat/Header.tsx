@@ -9,7 +9,7 @@ export default function Header({ menuOpen, onToggleMenu }: HeaderProps) {
   const { mutate: logout, isPending } = useLogout();
 
   return (
-    <header className="flex h-14 shrink-0 items-center justify-between border-b border-white/[0.08] px-4">
+    <header className="flex h-14 shrink-0 items-center justify-between border-b border-white/8 px-4">
       <div className="flex items-center gap-2">
         <button
           type="button"

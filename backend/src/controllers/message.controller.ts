@@ -201,16 +201,16 @@ const getMessages = asyncHandler(async (req: Request, res: Response) => {
     ...(cursor && { cursor: { id: cursor }, skip: 1 }),
   });
 
-  const decryptedMessages = messages.map((message) => ({
-    ...message,
-    content: decryptText(message.content),
-  }));
-
   const hasMore = messages.length > MESSAGES_PAGE_SIZE;
 
   if (hasMore) {
     messages.pop();
   }
+
+  const decryptedMessages = messages.map((message) => ({
+    ...message,
+    content: decryptText(message.content),
+  }));
 
   const nextCursor = hasMore
     ? (messages[messages.length - 1]?.id ?? null)

@@ -5,48 +5,51 @@ import {
   MessageInput,
   SideBar,
 } from "../components/chat/index";
-import { DUMMY_CHATS } from "../components/chat/chatData";
+import { useConversations } from "../hooks/useConversations";
+import { useState } from "react";
+import { useMessages } from "../hooks/useMessages";
+import { useSendMessage } from "../hooks/useSendMessage";
 
 export default function ChatPage() {
-  // Placeholder data, replace with real data
-  const activeChat = DUMMY_CHATS[0];
+  const { data: conversations = [], isLoading, isError } = useConversations();
+  console.log(conversations);
+  const [currentChatId, setCurrentChatId] = useState("");
+  const {
+    data,
+    isLoading: messagesLoading,
+    isError: messagesError,
+  } = useMessages(currentChatId);
+  const messages = data?.messages ?? [];
+
+  const { isPending: isSending } = useSendMessage(currentChatId);
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-[#0d0d0f] text-gray-200">
-      <Header menuOpen={false} onToggleMenu={() => {}} />
+      <Header />
 
       <div className="relative flex min-h-0 flex-1 overflow-hidden">
         {/* Left side */}
         <SideBar
-          open={false}
-          chats={DUMMY_CHATS}
-          activeChatId={activeChat.id}
-          selectedPresets={[]}
-          customInstruction=""
-          onNewChat={() => {}}
-          onSelectChat={() => {}}
-          onDeleteChat={() => {}}
-          onTogglePreset={() => {}}
-          onCustomInstructionChange={() => {}}
+          conversations={conversations}
+          isError={isError}
+          isLoading={isLoading}
+          setCurrentChatId={setCurrentChatId}
         />
 
         {/* Right side */}
         <main className="flex min-w-0 flex-1 flex-col">
           <ChatArea
-            chatId={activeChat.id}
-            messages={activeChat.messages}
-            isTyping={false}
+            currentChatId={currentChatId}
+            messages={messages}
+            isLoading={messagesLoading}
+            isError={messagesError}
+            isSending={isSending}
           />
 
           <div className="shrink-0 px-4 pb-4 pt-2">
             <div className="mx-auto max-w-190 space-y-2.5">
-              <ContextBar percent={activeChat.contextUsage} />
-              <MessageInput
-                value=""
-                disabled={false}
-                onChange={() => {}}
-                onSend={() => {}}
-              />
+              <ContextBar />
+              <MessageInput />
             </div>
           </div>
         </main>

@@ -1,11 +1,6 @@
 import { useLogout } from "../../hooks/useLogout";
 
-type HeaderProps = {
-  menuOpen: boolean;
-  onToggleMenu: () => void;
-};
-
-export default function Header({ menuOpen, onToggleMenu }: HeaderProps) {
+export default function Header() {
   const { mutate: logout, isPending } = useLogout();
 
   return (
@@ -13,9 +8,7 @@ export default function Header({ menuOpen, onToggleMenu }: HeaderProps) {
       <div className="flex items-center gap-2">
         <button
           type="button"
-          aria-label={menuOpen ? "Close menu" : "Open menu"}
-          aria-expanded={menuOpen}
-          onClick={onToggleMenu}
+          aria-label="Open menu"
           className="-ml-2 rounded-lg p-2 text-gray-300 transition-colors hover:bg-white/5 md:hidden"
         >
           <svg
@@ -27,9 +20,8 @@ export default function Header({ menuOpen, onToggleMenu }: HeaderProps) {
             strokeWidth="2"
             strokeLinecap="round"
           >
-            <path
-              d={menuOpen ? "M6 6l12 12M18 6L6 18" : "M4 7h16M4 12h16M4 17h16"}
-            />
+            {/* close icon path: M6 6l12 12M18 6L6 18 */}
+            <path d="M4 7h16M4 12h16M4 17h16" />
           </svg>
         </button>
         <span className="text-lg font-semibold tracking-tight text-white">

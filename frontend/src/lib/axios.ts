@@ -34,11 +34,16 @@ api.interceptors.response.use(
       _retry?: boolean;
     };
 
-    const refreshPath = originalRequest?.url === "/auth/refresh-token";
+    // const refreshPath = originalRequest?.url === "/auth/refresh-token";
+    const skipRefreshPath = [
+      "/auth/refresh-token",
+      "/login",
+      "/register",
+    ].includes(originalRequest?.url ?? "");
 
     if (
       error.response?.status === 401 &&
-      !refreshPath &&
+      !skipRefreshPath &&
       !originalRequest._retry
     ) {
       if (isRefreshing) {
@@ -57,6 +62,9 @@ api.interceptors.response.use(
       } catch (err) {
         processQueue(err);
 
+        if (window.location.pathname.startsWith("/chat")) {
+          window.location.href = "/login";
+        }
         return Promise.reject(err);
       } finally {
         isRefreshing = false;

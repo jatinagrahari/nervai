@@ -49,7 +49,7 @@ export default function Header() {
           {user ? (
             <button
               className="rounded-lg bg-[#d97757] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#c96747] cursor-pointer disabled:opacity-50"
-              onSubmit={() => logout()}
+              onClick={() => logout()}
               disabled={isPending}
             >
               {isPending ? "Logging out ..." : "Logout"}
@@ -132,20 +132,32 @@ export default function Header() {
             About
           </Link>
           <div className="mt-2 grid grid-cols-2 gap-2 border-t border-white/10 pt-3">
-            <Link
-              to="/login"
-              onClick={() => setMenuOpen(false)}
-              className="rounded-lg border border-white/15 py-2.5 text-center text-sm font-medium text-gray-200 hover:bg-white/5"
-            >
-              Log in
-            </Link>
-            <Link
-              to="/register"
-              onClick={() => setMenuOpen(false)}
-              className="rounded-lg bg-[#d97757] py-2.5 text-center text-sm font-medium text-white hover:bg-[#c96747]"
-            >
-              Sign up
-            </Link>
+            {user ? (
+              <button
+                className="rounded-lg bg-[#d97757] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#c96747] cursor-pointer disabled:opacity-50"
+                onClick={() => logout()}
+                disabled={isPending}
+              >
+                {isPending ? "Logging out ..." : "Logout"}
+              </button>
+            ) : (
+              <>
+                <Link
+                  to="/login"
+                  onClick={() => setMenuOpen(false)}
+                  className="rounded-lg border border-white/15 py-2.5 text-center text-sm font-medium text-gray-200 hover:bg-white/5"
+                >
+                  Log in
+                </Link>
+                <Link
+                  to="/register"
+                  onClick={() => setMenuOpen(false)}
+                  className="rounded-lg bg-[#d97757] py-2.5 text-center text-sm font-medium text-white hover:bg-[#c96747]"
+                >
+                  Sign up
+                </Link>
+              </>
+            )}
           </div>
         </nav>
       )}

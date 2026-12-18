@@ -22,3 +22,12 @@ export interface SendMessageResponse {
     model: string;
   };
 }
+
+export interface SendMessageInput {
+  content: string;
+}
+
+export interface SendMessagePayload {
+  conversationId: string;
+  content: string;
+}

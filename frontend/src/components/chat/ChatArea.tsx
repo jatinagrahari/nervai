@@ -1,39 +1,59 @@
-import { useEffect, useRef } from "react";
+import type { Message } from "../../types/message.types";
 import MessageBubble from "./MessageBubble";
-import type { Message } from "./chatData";
 
-type ChatAreaProps = {
-  chatId: string | null;
+interface ChatAreaProps {
+  currentChatId: string | null;
   messages: Message[];
-  isTyping: boolean;
-};
+  isLoading: boolean;
+  isError: boolean;
+  isSending: boolean;
+  pending?: string;
+  sendError: string | null;
+}
 
-export default function ChatArea({ chatId, messages, isTyping }: ChatAreaProps) {
-  const listRef = useRef<HTMLDivElement>(null);
-
-  // Keep the newest message in view
-  useEffect(() => {
-    const list = listRef.current;
-    if (list) list.scrollTop = list.scrollHeight;
-  }, [chatId, messages.length, isTyping]);
-
-  if (messages.length === 0) {
-    return (
-      <div className="flex min-h-0 flex-1 flex-col items-center justify-center px-4 text-center">
-        <h1 className="text-2xl font-semibold tracking-tight text-white">Start a new chat</h1>
-        <p className="mt-2 text-sm text-gray-400">Your instructions stay active for the whole chat.</p>
-      </div>
-    );
-  }
-
+export default function ChatArea({
+  currentChatId,
+  messages,
+  isLoading,
+  isError,
+  isSending,
+  pending,
+  sendError,
+}: ChatAreaProps) {
   return (
-    <div ref={listRef} className="min-h-0 flex-1 overflow-y-auto px-4">
-      <div role="log" className="mx-auto flex max-w-[760px] flex-col gap-6 py-8">
-        {messages.map((message) => (
-          <MessageBubble key={message.id} message={message} />
-        ))}
+    <div className="min-h-0 flex-1 overflow-y-auto px-4">
+      <div role="log" className="mx-auto flex max-w-190 flex-col gap-6 py-8">
+        {/* map messages here */}
 
-        {isTyping && (
+        {!currentChatId ? (
+          <div className="flex min-h-0 flex-1 flex-col items-center justify-center px-4 text-center">
+            <h1 className="text-2xl font-semibold tracking-tight text-white">
+              Start a new chat
+            </h1>
+            <p className="mt-2 text-sm text-gray-400">
+              Your instructions stay active for the whole chat.
+            </p>
+          </div>
+        ) : isLoading ? (
+          <p>Loading messages ...</p>
+        ) : isError ? (
+          <p>Message Loading failed</p>
+        ) : (
+          messages.map((message) => (
+            <MessageBubble
+              key={message.id}
+              content={message.content}
+              role={message.role}
+            />
+          ))
+        )}
+
+        {(isSending || sendError) && pending && (
+          <MessageBubble role={"USER"} content={pending} />
+        )}
+
+        {/* typing indicator */}
+        {isSending && (
           <div className="flex items-center gap-2 text-xs text-gray-400">
             Nerv is typing
             <span aria-hidden="true" className="flex gap-1">
@@ -43,6 +63,7 @@ export default function ChatArea({ chatId, messages, isTyping }: ChatAreaProps) 
             </span>
           </div>
         )}
+        {sendError && <p className="text-sm text-red">{sendError}</p>}
       </div>
     </div>
   );

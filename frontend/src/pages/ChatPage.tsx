@@ -5,48 +5,77 @@ import {
   MessageInput,
   SideBar,
 } from "../components/chat/index";
-import { DUMMY_CHATS } from "../components/chat/chatData";
+import { useConversations } from "../hooks/useConversations";
+import { useState } from "react";
+import { useMessages } from "../hooks/useMessages";
+import { useSendMessage } from "../hooks/useSendMessage";
+import { createConversation } from "../api/conversation.api";
+import { getErrorMessage } from "../utils/getErrorMessage";
 
 export default function ChatPage() {
-  // Placeholder data, replace with real data
-  const activeChat = DUMMY_CHATS[0];
+  const { data: conversations = [], isLoading, isError } = useConversations();
+  const [currentChatId, setCurrentChatId] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const {
+    data,
+    isLoading: messagesLoading,
+    isError: messagesError,
+  } = useMessages(currentChatId);
+  const messages = data?.messages ?? [];
+
+  const {
+    isPending: isSending,
+    mutate,
+    variables: sendPayload,
+    error: sendError,
+  } = useSendMessage();
+
+  const handleSend = async (content: string) => {
+    setError(null);
+
+    if (currentChatId) {
+      mutate({ conversationId: currentChatId, content: content });
+      return;
+    }
+    try {
+      const conversation = await createConversation();
+      setCurrentChatId(conversation.id);
+      mutate({ conversationId: conversation.id, content: content });
+    } catch (error) {
+      setError(getErrorMessage(error));
+    }
+  };
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-[#0d0d0f] text-gray-200">
-      <Header menuOpen={false} onToggleMenu={() => {}} />
+      <Header />
 
       <div className="relative flex min-h-0 flex-1 overflow-hidden">
         {/* Left side */}
         <SideBar
-          open={false}
-          chats={DUMMY_CHATS}
-          activeChatId={activeChat.id}
-          selectedPresets={[]}
-          customInstruction=""
-          onNewChat={() => {}}
-          onSelectChat={() => {}}
-          onDeleteChat={() => {}}
-          onTogglePreset={() => {}}
-          onCustomInstructionChange={() => {}}
+          conversations={conversations}
+          isError={isError}
+          isLoading={isLoading}
+          setCurrentChatId={setCurrentChatId}
         />
 
         {/* Right side */}
         <main className="flex min-w-0 flex-1 flex-col">
           <ChatArea
-            chatId={activeChat.id}
-            messages={activeChat.messages}
-            isTyping={false}
+            currentChatId={currentChatId}
+            messages={messages}
+            isLoading={messagesLoading}
+            isError={messagesError}
+            isSending={isSending}
+            pending={sendPayload?.content}
+            sendError={error ? getErrorMessage(error) : null}
           />
 
           <div className="shrink-0 px-4 pb-4 pt-2">
+            {error && <p className="text-sm text-red-800">{error}</p>}
             <div className="mx-auto max-w-190 space-y-2.5">
-              <ContextBar percent={activeChat.contextUsage} />
-              <MessageInput
-                value=""
-                disabled={false}
-                onChange={() => {}}
-                onSend={() => {}}
-              />
+              <ContextBar />
+              <MessageInput onSend={handleSend} isSending={isSending} />
             </div>
           </div>
         </main>

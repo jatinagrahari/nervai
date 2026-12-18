@@ -7,6 +7,8 @@ interface ChatAreaProps {
   isLoading: boolean;
   isError: boolean;
   isSending: boolean;
+  pending?: string;
+  sendError: string | null;
 }
 
 export default function ChatArea({
@@ -15,6 +17,8 @@ export default function ChatArea({
   isLoading,
   isError,
   isSending,
+  pending,
+  sendError,
 }: ChatAreaProps) {
   return (
     <div className="min-h-0 flex-1 overflow-y-auto px-4">
@@ -43,6 +47,11 @@ export default function ChatArea({
             />
           ))
         )}
+
+        {(isSending || sendError) && pending && (
+          <MessageBubble role={"USER"} content={pending} />
+        )}
+
         {/* typing indicator */}
         {isSending && (
           <div className="flex items-center gap-2 text-xs text-gray-400">
@@ -54,6 +63,7 @@ export default function ChatArea({
             </span>
           </div>
         )}
+        {sendError && <p className="text-sm text-red">{sendError}</p>}
       </div>
     </div>
   );

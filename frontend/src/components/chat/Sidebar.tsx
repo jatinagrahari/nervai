@@ -5,7 +5,7 @@ interface SidebarProps {
   conversations: Conversation[];
   isError: boolean;
   isLoading: boolean;
-  setCurrentChatId: (id: string) => void;
+  setCurrentChatId: (id: string | null) => void;
 }
 
 const LABEL_CLASS =
@@ -25,6 +25,7 @@ export default function Sidebar({
       <div className="shrink-0 p-3">
         <button
           type="button"
+          onClick={() => setCurrentChatId(null)}
           className="flex w-full items-center gap-2 rounded-xl border border-white/8 px-3 py-2.5 text-sm font-medium text-white transition-colors hover:bg-white/5"
         >
           <Icon path="M12 5v14M5 12h14" />

@@ -1,13 +1,17 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { sendMessage } from "../api/message.api";
+import type { SendMessagePayload } from "../types/message.types";
 
-export const useSendMessage = (conversationId: string) => {
+export const useSendMessage = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (content: string) => sendMessage(conversationId, content),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["messages", conversationId] });
+    mutationFn: ({ content, conversationId }: SendMessagePayload) =>
+      sendMessage(conversationId, content),
+    onSuccess: (_data, payload) => {
+      queryClient.invalidateQueries({
+        queryKey: ["messages", payload.conversationId],
+      });
       queryClient.invalidateQueries({
         queryKey: ["conversations"],
       });
